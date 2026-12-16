@@ -1,0 +1,11 @@
+# Cấu hình ruff dùng chung cho embedder/ và infra/ (backend/ sẽ dùng từ Phase 1).
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# RUF001-003: chuỗi tiếng Việt và ký hiệu ✓ ✗ là chủ ý.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[lint.isort]
+known-first-party = ["app"]

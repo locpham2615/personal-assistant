@@ -43,28 +43,31 @@ Sứ mệnh, stack và lộ trình: [`specs/`](specs/) ([mission](specs/mission.
 ## Yêu cầu
 
 - GPU NVIDIA có ít nhất 4 GB VRAM, kèm driver.
-- Docker và Docker Compose, đã bật GPU cho container (NVIDIA Container Toolkit trên Linux, hoặc Docker Desktop với WSL2 trên Windows).
-- `make`.
-- API key của Tavily và token GitHub.
+- Linux: **Docker Engine** (không dùng Docker Desktop: Docker Desktop trên Linux chạy trong VM nên container không thấy GPU) cùng plugin Compose và **NVIDIA Container Toolkit**. Cách cài trên Fedora: [`.claude/rules/infra.md`](.claude/rules/infra.md#docker-engine-và-gpu-trên-fedora).
+- `make`, [`uv`](https://docs.astral.sh/uv/) (chạy test, smoke, bench).
+- API key của Tavily và token GitHub (cần từ Phase 4).
 - Tùy chọn: tài khoản Cloudflare để tạo ảnh minh họa.
+- Khoảng 10 GB đĩa trống cho image và model.
 
 Kiểm tra Docker thấy GPU:
 
 ```bash
-docker run --rm --gpus all ubuntu nvidia-smi
+docker context show                              # phải là default, không phải desktop-linux
+docker run --rm --gpus all ubuntu nvidia-smi     # in ra tên GPU
 ```
 
 ## Cài đặt
 
 ```bash
 cp .env.example .env      # rồi điền các key bên dưới
-make up
+make up                   # tải model GGUF (~2,7 GB, kiểm SHA256) rồi bật service, chờ healthy
 make migrate
 make seed
-make smoke
+make smoke                # mọi dòng ✓
+make bench                # tùy chọn: đo VRAM và token/giây, ghi báo cáo vào backend/evals/reports/
 ```
 
-Lần chạy đầu tải model khoảng 3 GB nên `llm-local` khởi động lâu. Khi `make smoke` đạt, mở <http://localhost:3000>.
+Lần chạy đầu tải model LLM khoảng 2,7 GB và model embedding khoảng 1,2 GB nên khởi động lâu. Khi `make smoke` đạt, mở <http://localhost:3000>.
 
 | Biến | Bắt buộc | Dùng để |
 |---|---|---|
@@ -72,6 +75,8 @@ Lần chạy đầu tải model khoảng 3 GB nên `llm-local` khởi động l�
 | `GITHUB_TOKEN` | Có | Tìm repo; không cần cấp quyền ghi |
 | `LLM_BASE_URL` | Có sẵn mặc định | Địa chỉ llama.cpp, `http://llm-local:8000/v1` |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Không | Tạo ảnh minh họa |
+
+Các biến còn lại (Postgres, model và revision, số luồng embedder, ngưỡng VRAM) có chú thích trong [`.env.example`](.env.example).
 
 ## Lệnh thường dùng
 
@@ -82,7 +87,9 @@ Lần chạy đầu tải model khoảng 3 GB nên `llm-local` khởi động l�
 | `make seed` | Nạp settings và glossary mặc định |
 | `make test` | Chạy test, không cần GPU và không gọi mạng |
 | `make eval` | Đo chất lượng bằng LLM thật, chạy lâu |
-| `make smoke` | Kiểm tra service, VRAM, JSON schema và tốc độ LLM |
+| `make smoke` | Kiểm tra nhanh service, GPU, JSON schema, embedder và VRAM đỉnh |
+| `make bench` | Đo baseline VRAM và token/giây ở prompt 512/2048/7000 token, ghi báo cáo `.md` và `.json` |
+| `make help` | Liệt kê mọi target |
 
 ## Service
 

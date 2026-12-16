@@ -1,0 +1,35 @@
+[project]
+name = "embedder"
+version = "0.1.0"
+description = "Service embedding Qwen3-Embedding-0.6B trên CPU (FastAPI)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168",
+    "uvicorn>=0.58",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "sentence-transformers>=6.3",
+    "torch>=2.15",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29",
+    "pytest>=9.2",
+    "pytest-socket>=0.8.1",
+]
+
+# Chỉ cài torch bản CPU, không kéo CUDA (vài GB).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Test không được gọi mạng (NF1). Unix socket cần cho event loop của asyncio.
+addopts = "--disable-socket --allow-unix-socket"

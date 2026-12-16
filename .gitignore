@@ -1,0 +1,34 @@
+# Secret và cấu hình máy
+.env
+.env.*
+!.env.example
+
+# Model tải về (GGUF, vài GB)
+models/
+*.gguf
+
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+wheels/
+*.egg-info
+
+# Node, Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.pnpm-store/
+
+# Editor, OS
+.DS_Store
+.idea/
+.vscode/
+
+# Lưu ý: backend/evals/reports/ được commit (bằng chứng eval), không bỏ qua.
