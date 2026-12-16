@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "kind": "baseline-llm",
+  "date": "2026-12-16",
+  "timestamp": "2026-12-16T18:27:53+07:00",
+  "git": {
+    "commit": "230c6f6ee778ea0c938aae9578222c9e10f80e45",
+    "dirty": false
+  },
+  "model": {
+    "file": "Qwen3.5-4B-Q4_K_M.gguf",
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "repo": "unsloth/Qwen3.5-4B-GGUF",
+    "revision": "e87f176479d0855a907a41277aca2f8ee7a09523"
+  },
+  "llm_image": {
+    "ref": "ghcr.io/ggml-org/llama.cpp:server-cuda-b13360@sha256:758a96907834290d4768c2c283c425d6b36d0c919bce526929bb458e3bfe2293",
+    "image_id": "sha256:758a96907834290d4768c2c283c425d6b36d0c919bce526929bb458e3bfe2293",
+    "repo_digests": [
+      "ghcr.io/ggml-org/llama.cpp@sha256:758a96907834290d4768c2c283c425d6b36d0c919bce526929bb458e3bfe2293"
+    ]
+  },
+  "server": {
+    "flags": [
+      "-m",
+      "/models/Qwen3.5-4B-Q4_K_M.gguf",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8000",
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "999",
+      "--flash-attn",
+      "on",
+      "--jinja"
+    ],
+    "build_info": "b13360-ef7927ca1"
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "driver": "580.95.05",
+    "total_mib": 4096
+  },
+  "vram": {
+    "idle_mib": 3104,
+    "peak_mib": 3114,
+    "limit_mib": 3891,
+    "pass": true,
+    "samples": 2981,
+    "scope": "memory.used của cả GPU"
+  },
+  "llm": {
+    "max_tokens": 256,
+    "warmup_runs": 1,
+    "measured_runs": 5,
+    "template_overhead_tokens": 28,
+    "levels": [
+      {
+        "target_tokens": 512,
+        "prompt_tokens": 513,
+        "token_error_pct": 0.2,
+        "token_count_ok": true,
+        "completion_tokens": [
+          256,
+          256,
+          256,
+          256,
+          256
+        ],
+        "runs": 5,
+        "prompt_tps": {
+          "median": 1516.33,
+          "min": 1473.39,
+          "max": 1529.12,
+          "values": [
+            1529.12,
+            1473.39,
+            1519.46,
+            1507.18,
+            1516.33
+          ]
+        },
+        "gen_tps": {
+          "median": 45.41,
+          "min": 45.07,
+          "max": 45.9,
+          "values": [
+            45.9,
+            45.63,
+            45.41,
+            45.24,
+            45.07
+          ]
+        },
+        "gen_spread_pct": 1.8,
+        "gen_stable": true,
+        "thinking_found": false
+      },
+      {
+        "target_tokens": 2048,
+        "prompt_tokens": 2049,
+        "token_error_pct": 0.05,
+        "token_count_ok": true,
+        "completion_tokens": [
+          256,
+          256,
+          256,
+          256,
+          256
+        ],
+        "runs": 5,
+        "prompt_tps": {
+          "median": 1609.18,
+          "min": 1590.8,
+          "max": 1621.78,
+          "values": [
+            1621.78,
+            1613.82,
+            1609.18,
+            1602.69,
+            1590.8
+          ]
+        },
+        "gen_tps": {
+          "median": 43.99,
+          "min": 43.91,
+          "max": 44.28,
+          "values": [
+            44.28,
+            43.99,
+            43.96,
+            44.05,
+            43.91
+          ]
+        },
+        "gen_spread_pct": 0.8,
+        "gen_stable": true,
+        "thinking_found": false
+      },
+      {
+        "target_tokens": 7000,
+        "prompt_tokens": 7001,
+        "token_error_pct": 0.01,
+        "token_count_ok": true,
+        "completion_tokens": [
+          256,
+          256,
+          256,
+          256,
+          256
+        ],
+        "runs": 5,
+        "prompt_tps": {
+          "median": 1583.15,
+          "min": 1574.04,
+          "max": 1588.92,
+          "values": [
+            1588.92,
+            1585.42,
+            1583.15,
+            1577.69,
+            1574.04
+          ]
+        },
+        "gen_tps": {
+          "median": 41.95,
+          "min": 41.76,
+          "max": 42.0,
+          "values": [
+            42.0,
+            41.95,
+            41.96,
+            41.9,
+            41.76
+          ]
+        },
+        "gen_spread_pct": 0.6,
+        "gen_stable": true,
+        "thinking_found": false
+      }
+    ]
+  },
+  "embedder": {
+    "batch": 32,
+    "passage_tokens_approx": 450,
+    "runs": 3,
+    "threads": "4",
+    "passages_per_second": {
+      "median": 0.42,
+      "min": 0.38,
+      "max": 0.47,
+      "values": [
+        0.38,
+        0.47,
+        0.42
+      ]
+    }
+  },
+  "checks": {
+    "vram_ok": true,
+    "token_count_ok": true,
+    "no_thinking": true,
+    "gen_stable": true
+  }
+}
