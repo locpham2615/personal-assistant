@@ -1,0 +1,124 @@
+# Toàn bộ service của Trợ lý học tập. Xem specs/features/00-nen-mong-ha-tang/.
+# Ràng buộc (không tự đổi, xem .claude/rules/infra.md):
+#   - Mọi cổng chỉ bind 127.0.0.1.
+#   - Mọi image ghim tag + digest, không dùng latest.
+#   - Bind mount có nhãn SELinux :z (Fedora enforcing).
+name: personal-assistant
+
+x-placeholder: &placeholder
+  # Container giữ chỗ (D2): Phase 1–2 thay bằng Dockerfile thật.
+  image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+  command: ["sleep", "infinity"]
+  init: true
+  labels:
+    placeholder: "true"
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Thiếu POSTGRES_USER trong .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Thiếu POSTGRES_DB trong .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro,z
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  redis:
+    # Chưa bật lưu trữ bền; Phase 2 quyết.
+    image: redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  llm-local:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13360@sha256:758a96907834290d4768c2c283c425d6b36d0c919bce526929bb458e3bfe2293
+    # Nơi duy nhất đặt cờ của llama-server (R4.3). Giải thích từng cờ: infra/llama/README.md.
+    # make bench đọc lại danh sách này để ghi vào báo cáo.
+    command:
+      - "-m"
+      - "/models/${LLM_MODEL_FILE:?Thiếu LLM_MODEL_FILE trong .env}"
+      - "--host"
+      - "0.0.0.0"          # trong container; ra host chỉ qua 127.0.0.1:8000
+      - "--port"
+      - "8000"
+      - "--ctx-size"
+      - "8192"             # cố định, không tự đổi
+      - "--parallel"
+      - "1"                # cố định, không tự đổi
+      - "--n-gpu-layers"
+      - "999"              # toàn bộ layer lên GPU
+      - "--flash-attn"
+      - "on"
+      - "--jinja"          # dùng chat template trong GGUF
+    volumes:
+      - ./models:/models:ro,z
+    ports:
+      - "127.0.0.1:8000:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    restart: unless-stopped
+
+  embedder:
+    build: ./embedder
+    image: personal-assistant/embedder:0.1.0
+    pull_policy: build     # image tự build, không kéo từ registry
+    environment:
+      EMBED_MODEL: ${EMBED_MODEL:?Thiếu EMBED_MODEL trong .env}
+      EMBED_MODEL_REVISION: ${EMBED_MODEL_REVISION:?Thiếu EMBED_MODEL_REVISION trong .env}
+      EMBED_THREADS: ${EMBED_THREADS:-4}
+      EMBED_MAX_BATCH: ${EMBED_MAX_BATCH:-64}
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 300s   # lần đầu phải tải model khoảng 1,2 GB
+    restart: unless-stopped
+
+  api:
+    <<: *placeholder
+  worker:
+    <<: *placeholder
+  beat:
+    <<: *placeholder
+  web:
+    <<: *placeholder
+
+volumes:
+  pgdata:
+  hf-cache:
