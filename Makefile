@@ -2,11 +2,9 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-# Đọc .env (nếu có) và export cho script; compose tự đọc .env.
-ifneq (,$(wildcard .env))
-include .env
-export
-endif
+# Không `include .env` ở đây: biến trong makefile sẽ đè biến môi trường
+# (VRAM_LIMIT_MIB=100 make smoke sẽ mất tác dụng). compose tự đọc .env;
+# các script tự đọc .env và chỉ lấy biến chưa được đặt trong môi trường.
 
 COMPOSE        := docker compose
 RUFF_VERSION   := 0.17.7

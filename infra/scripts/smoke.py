@@ -16,8 +16,11 @@ from collections.abc import Callable
 from pathlib import Path
 
 import httpx
+from envfile import load_dotenv
 from pydantic import BaseModel
 from vram_probe import VramProbe
+
+load_dotenv()
 
 ROOT = Path(__file__).resolve().parents[2]
 LLM_URL = os.environ.get("LLM_HOST_URL", "http://127.0.0.1:8000").rstrip("/")

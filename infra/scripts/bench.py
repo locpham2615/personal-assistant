@@ -21,7 +21,10 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import httpx
+from envfile import load_dotenv
 from vram_probe import VramProbe, gpu_info, read_vram_mib
+
+load_dotenv()
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS_DIR = ROOT / "backend" / "evals" / "reports"

@@ -27,7 +27,7 @@ Không cần GPU, không gọi mạng (pytest chạy với `--disable-socket`). 
 | V-G3 | `make up` | Exit 0; `docker compose ps`: 4 service healthy, 4 service running | R2, R6 |
 | V-G4 | `make smoke` | Mọi dòng ✓, exit 0, chạy dưới 60 giây | R7 |
 | V-G5 | `curl -s 127.0.0.1:8000/v1/chat/completions -d '{"messages":[{"role":"user","content":"Xin chào"}],"max_tokens":32}'` | JSON có `choices[0].message.content` khác rỗng | Demo |
-| V-G6 | `curl -s 127.0.0.1:8001/embed -d '{"texts":["Pod là gì?"],"kind":"query"}'` | JSON có `dim: 1024` | Demo |
+| V-G6 | `curl -s 127.0.0.1:8001/embed -H 'content-type: application/json' -d '{"texts":["Pod là gì?"],"kind":"query"}'` | JSON có `dim: 1024`. Thiếu header `content-type` thì FastAPI trả 422 (đúng hành vi). | Demo |
 | V-G7 | `ss -tlnp \| grep -E ':(5432\|6379\|8000\|8001)\b'` | Mọi dòng đều là `127.0.0.1:` | R2.2 |
 | V-G8 | Chạy `download-models.sh` lần thứ hai | In "đã có, bỏ qua", không tải lại | R3.3 |
 | V-G9 | Sửa 1 byte trong file GGUF (trên bản sao), rồi chạy script | Báo sai hash, exit khác 0 | R3.2 |
