@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUFF_VERSION: "0.17.7"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.5"
+      - name: ruff check
+        run: uvx ruff@${RUFF_VERSION} check embedder infra
+      - name: ruff format --check
+        run: uvx ruff@${RUFF_VERSION} format --check embedder infra
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: docker compose config với .env.example
+        run: cp .env.example .env && docker compose config -q
+
+  test:
+    # Không GPU, không tải model; embedder dùng FakeEncoder, pytest chặn socket mạng.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.5"
+          enable-cache: true
+          cache-dependency-glob: "embedder/uv.lock"
+      - name: make test
+        run: make test
