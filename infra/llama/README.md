@@ -24,6 +24,7 @@ Cờ khởi động nằm ở **một chỗ duy nhất**: `command` của servic
 | `--n-gpu-layers` | `999` | Đưa mọi layer lên GPU. Số lớn hơn số layer thật nghĩa là "tất cả". |
 | `--flash-attn` | `on` | Bật flash attention: giảm VRAM cho attention và nhanh hơn. Card Ampere (RTX 30xx) hỗ trợ. |
 | `--jinja` | | Dùng chat template Jinja nhúng trong GGUF. Cần để có `chat_template_kwargs` (tắt thinking) và tool call. |
+| `--chat-template-kwargs` | `{"enable_thinking":false}` | Tắt thinking làm mặc định (quyết định ngày 16/12/2026). Model 4B với context 8K: thinking tốn token và dễ làm hỏng output có cấu trúc. Request nào cần thinking thì gửi `"chat_template_kwargs": {"enable_thinking": true}`. |
 
 ## Các núm khi hết VRAM (chưa bật)
 
@@ -36,4 +37,4 @@ Theo thứ tự trong [`.claude/rules/infra.md`](../../.claude/rules/infra.md):
 
 ## Tắt thinking
 
-Qwen3.5 có chế độ thinking. Mọi request dùng để đo hoặc cần output có cấu trúc gửi `"chat_template_kwargs": {"enable_thinking": false}`. Bench kiểm output không chứa `<think>` hay `reasoning_content`.
+Qwen3.5 mặc định bật thinking. Server đã tắt sẵn bằng `--chat-template-kwargs`, nhưng smoke, bench và lớp `app/llm/` (Phase 1) vẫn gửi `"chat_template_kwargs": {"enable_thinking": false}` ở từng request để không phụ thuộc cấu hình server. Bench kiểm output không chứa `<think>` hay `reasoning_content`.

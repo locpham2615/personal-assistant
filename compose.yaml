@@ -66,6 +66,8 @@ services:
       - "--flash-attn"
       - "on"
       - "--jinja"          # dùng chat template trong GGUF
+      - "--chat-template-kwargs"
+      - '{"enable_thinking":false}'   # tắt thinking mặc định; request tự bật lại được
     volumes:
       - ./models:/models:ro,z
     ports:
