@@ -83,15 +83,15 @@ Kiểm thêm: chạy `make down && make up` lần hai, phải healthy trong ≤ 
 
 ## 5. Checklist đóng phase
 
-- [ ] CI xanh trên commit cuối của `feature/infra` (V-T1–V-T9)
-- [ ] V-G1–V-G10 đạt
-- [ ] V-N1–V-N4 đạt
-- [ ] `backend/evals/reports/<ngày>-baseline-llm.{md,json}` đã commit, VRAM đỉnh ≤ 3,8 GiB
-- [ ] V-C1 (máy sạch) đạt, đã ghi thời gian
-- [ ] `.claude/rules/infra.md` và README đã cập nhật
-- [ ] `git ls-files` không chứa `.env` hay `*.gguf`
-- [ ] Mọi image được ghim (V-T9)
-- [ ] Đã điền mục "Kết quả" bên dưới. Nếu lịch lệch quá 2 ngày thì đã cập nhật roadmap.
+- [ ] CI xanh trên commit cuối của `feature/infra` (V-T1–V-T9). _`make test` xanh ở máy; chưa push được (tài khoản SSH không có quyền ghi vào repo)._
+- [x] V-G1–V-G10 đạt
+- [x] V-N1–V-N4 đạt
+- [x] `backend/evals/reports/<ngày>-baseline-llm.{md,json}` đã commit, VRAM đỉnh ≤ 3,8 GiB
+- [x] V-C1 (máy sạch) đạt, đã ghi thời gian
+- [x] `.claude/rules/infra.md` và README đã cập nhật
+- [x] `git ls-files` không chứa `.env` hay `*.gguf`
+- [x] Mọi image được ghim (V-T9)
+- [x] Đã điền mục "Kết quả" bên dưới. Nếu lịch lệch quá 2 ngày thì đã cập nhật roadmap.
 
 ## Demo (2 phút)
 
@@ -102,13 +102,14 @@ Kiểm thêm: chạy `make down && make up` lần hai, phải healthy trong ≤ 
 
 ## Kết quả
 
-_Điền khi đóng phase._
+Đo ngày 16/12/2026 trên RTX 3050 Laptop 4 GB, driver 580.95.05. Chi tiết: [`backend/evals/reports/2026-12-16-baseline-llm.md`](../../../backend/evals/reports/2026-12-16-baseline-llm.md).
 
 | Mục | Giá trị |
 |---|---|
-| Commit | |
-| VRAM đỉnh | |
-| Đọc prompt / sinh token ở ~7000 token (median) | |
-| Thời gian máy sạch → smoke xanh | |
-| Thời gian `make up` lần hai | |
-| Ghi chú, lệch so với spec | |
+| Commit | Bench chạy ở `7acc0af`; báo cáo commit ở `33c29f9` |
+| VRAM đỉnh | **3114 MiB / 3891 MiB, đạt**; server nạp model, chưa có request: 3104 MiB. Còn dư ~780 MiB nên chưa cần bước nào trong infra.md. |
+| Đọc prompt / sinh token ở ~7000 token (median) | 1586 / 42,2 tok/s (ở ~512 token: 1502 / 45,4 tok/s). Lệch min–max ≤ 1%. |
+| Embedder CPU (R8.7) | 0,45 đoạn/giây (lô 32 đoạn ~450 token, 4 luồng): **chậm**, Phase 6 cần tính tới |
+| Thời gian máy sạch → smoke xanh | 1381 s (~23 phút, gồm kéo image CUDA, build embedder, tải GGUF 2,7 GB và model embedding 1,2 GB). Không giữ build cache của BuildKit. |
+| Thời gian `make up` lần hai | 14–22 s |
+| Ghi chú, lệch so với spec | (1) Thinking tắt mặc định ở server bằng `--chat-template-kwargs` (người dùng chốt 16/12), vì Qwen3.5 mặc định bật thinking làm V-G5 trả `content` rỗng. (2) V-G6: lệnh mẫu thêm header `content-type: application/json`. (3) Laptop suspend làm hỏng CUDA context của llm-local trong khi `/health` vẫn báo healthy; `make bench` giờ chặn suspend bằng `systemd-inhibit`, cách xử lý ghi trong infra.md. (4) Mọi image kéo về đều ghim digest, không riêng llama.cpp. (5) `Encoder.encode(texts)` không nhận `kind`: route tự thêm instruction. (6) Chưa push, nên CI chưa chạy. |
