@@ -51,5 +51,8 @@ eval: ## (chưa có) Đo chất lượng bằng LLM thật
 smoke: ## Kiểm tra nhanh service, GPU, JSON schema, embedder, VRAM
 	uv run --script infra/scripts/smoke.py
 
+# Chặn máy suspend trong lúc bench: sau suspend, CUDA context của llm-local hỏng và bench treo.
+INHIBIT := $(shell command -v systemd-inhibit >/dev/null 2>&1 && echo 'systemd-inhibit --what=idle:sleep:handle-lid-switch --who=make-bench --why=dang-do-baseline')
+
 bench: ## Đo baseline VRAM và token/giây, ghi báo cáo vào backend/evals/reports/
-	uv run --script infra/scripts/bench.py
+	$(INHIBIT) uv run --script infra/scripts/bench.py

@@ -67,3 +67,4 @@ Lỗi thường gặp:
 | `permission denied ... docker.sock` | Chưa vào nhóm `docker`, hoặc chưa đăng nhập lại |
 | Container không đọc được `./models` hay `infra/postgres/init` | Thiếu nhãn `:z` trên bind mount (SELinux enforcing) |
 | `nvidia-smi` trong container báo lỗi sau khi cập nhật driver | Khởi động lại máy để kernel module khớp với driver mới |
+| Sau khi laptop suspend/resume, request tới llm-local treo hoặc trả rỗng dù vẫn `healthy` | CUDA context hỏng sau suspend; `/health` không chạm GPU nên không phát hiện. Chạy `docker compose restart llm-local`. `make bench` đã tự chặn suspend bằng `systemd-inhibit`. |
