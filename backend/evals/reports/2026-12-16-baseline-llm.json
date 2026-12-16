@@ -2,9 +2,9 @@
   "schema_version": 1,
   "kind": "baseline-llm",
   "date": "2026-12-16",
-  "timestamp": "2026-12-16T18:27:53+07:00",
+  "timestamp": "2026-12-16T19:31:00+07:00",
   "git": {
-    "commit": "230c6f6ee778ea0c938aae9578222c9e10f80e45",
+    "commit": "7acc0af0ed1771ca1f4e78632ac51c9f7d501126",
     "dirty": false
   },
   "model": {
@@ -36,7 +36,9 @@
       "999",
       "--flash-attn",
       "on",
-      "--jinja"
+      "--jinja",
+      "--chat-template-kwargs",
+      "{\"enable_thinking\":false}"
     ],
     "build_info": "b13360-ef7927ca1"
   },
@@ -50,7 +52,7 @@
     "peak_mib": 3114,
     "limit_mib": 3891,
     "pass": true,
-    "samples": 2981,
+    "samples": 2902,
     "scope": "memory.used của cả GPU"
   },
   "llm": {
@@ -73,30 +75,30 @@
         ],
         "runs": 5,
         "prompt_tps": {
-          "median": 1516.33,
-          "min": 1473.39,
-          "max": 1529.12,
+          "median": 1501.51,
+          "min": 1486.98,
+          "max": 1523.38,
           "values": [
-            1529.12,
-            1473.39,
-            1519.46,
-            1507.18,
-            1516.33
+            1486.98,
+            1516.63,
+            1500.96,
+            1501.51,
+            1523.38
           ]
         },
         "gen_tps": {
-          "median": 45.41,
-          "min": 45.07,
-          "max": 45.9,
+          "median": 45.37,
+          "min": 45.0,
+          "max": 45.45,
           "values": [
-            45.9,
-            45.63,
-            45.41,
-            45.24,
-            45.07
+            45.42,
+            45.45,
+            45.37,
+            45.19,
+            45.0
           ]
         },
-        "gen_spread_pct": 1.8,
+        "gen_spread_pct": 1.0,
         "gen_stable": true,
         "thinking_found": false
       },
@@ -114,30 +116,30 @@
         ],
         "runs": 5,
         "prompt_tps": {
-          "median": 1609.18,
-          "min": 1590.8,
-          "max": 1621.78,
+          "median": 1606.11,
+          "min": 1604.3,
+          "max": 1619.86,
           "values": [
-            1621.78,
-            1613.82,
-            1609.18,
-            1602.69,
-            1590.8
+            1619.86,
+            1606.11,
+            1611.56,
+            1604.59,
+            1604.3
           ]
         },
         "gen_tps": {
-          "median": 43.99,
-          "min": 43.91,
-          "max": 44.28,
+          "median": 44.03,
+          "min": 43.97,
+          "max": 44.11,
           "values": [
-            44.28,
-            43.99,
-            43.96,
-            44.05,
-            43.91
+            44.11,
+            44.01,
+            43.97,
+            44.04,
+            44.03
           ]
         },
-        "gen_spread_pct": 0.8,
+        "gen_spread_pct": 0.3,
         "gen_stable": true,
         "thinking_found": false
       },
@@ -155,30 +157,30 @@
         ],
         "runs": 5,
         "prompt_tps": {
-          "median": 1583.15,
-          "min": 1574.04,
-          "max": 1588.92,
+          "median": 1585.65,
+          "min": 1581.08,
+          "max": 1586.69,
           "values": [
-            1588.92,
-            1585.42,
-            1583.15,
-            1577.69,
-            1574.04
+            1586.69,
+            1586.09,
+            1585.65,
+            1584.18,
+            1581.08
           ]
         },
         "gen_tps": {
-          "median": 41.95,
-          "min": 41.76,
-          "max": 42.0,
+          "median": 42.23,
+          "min": 42.05,
+          "max": 42.39,
           "values": [
-            42.0,
-            41.95,
-            41.96,
-            41.9,
-            41.76
+            42.39,
+            42.34,
+            42.23,
+            42.13,
+            42.05
           ]
         },
-        "gen_spread_pct": 0.6,
+        "gen_spread_pct": 0.8,
         "gen_stable": true,
         "thinking_found": false
       }
@@ -190,13 +192,13 @@
     "runs": 3,
     "threads": "4",
     "passages_per_second": {
-      "median": 0.42,
-      "min": 0.38,
-      "max": 0.47,
+      "median": 0.45,
+      "min": 0.44,
+      "max": 0.45,
       "values": [
-        0.38,
-        0.47,
-        0.42
+        0.44,
+        0.45,
+        0.45
       ]
     }
   },
